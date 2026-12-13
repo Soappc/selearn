@@ -17,7 +17,7 @@ jobs:
       - name: Unpack all zips
         run: |
           mkdir work
-          for z in *.zip; do unzip -oq "$z" -d work; done
+          unzip -oq selearn.zip -d work
       - name: Build
         run: |
           d=$(dirname "$(find work -name settings.gradle.kts | head -1)")
