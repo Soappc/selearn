@@ -1,10 +1,13 @@
 name: build
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      archive:
+        description: Root ZIP file to build
+        required: true
+        type: string
+        default: selearn (1).zip
 
 permissions:
   contents: write
@@ -22,8 +25,18 @@ jobs:
         with:
           gradle-version: 8.9
       - name: Build APK
+        env:
+          ARCHIVE: ${{ inputs.archive }}
         run: |
-          unzip -q selearn.zip
+          if [[ "$ARCHIVE" != *.zip || "$ARCHIVE" == */* ]]; then
+            echo "Select a .zip file in the repository root." >&2
+            exit 1
+          fi
+          if [[ ! -f "$ARCHIVE" ]]; then
+            echo "ZIP file not found: $ARCHIVE" >&2
+            exit 1
+          fi
+          unzip -q "$ARCHIVE"
           cd selearn
           grep -E 'versionCode|versionName' app/build.gradle.kts
           gradle assembleDebug
